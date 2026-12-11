@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 ## Diagrama ER
-=======
-## Diagrama  ER
->>>>>>> b3e9fbf (feat: adicionado script para populacao da tabela, requirements.txt para instalacao de dependencias e mudanca e adicicao de documentacao)
 
 ```mermaid
 erDiagram

@@ -7,12 +7,13 @@ from pathlib import Path
 from typing import Any, Iterable
 
 import pandas as pd
-import psycopg2
-from dotenv import load_dotenv
 
 
 def conectar():
     """Abre conexão PostgreSQL com as variáveis PG* do arquivo .env."""
+    import psycopg2
+    from dotenv import load_dotenv
+
     raiz = Path(__file__).resolve().parents[2]
     load_dotenv(raiz / ".env")
     obrigatorias = ("PGHOST", "PGDATABASE", "PGUSER", "PGPASSWORD")
@@ -29,7 +30,7 @@ def conectar():
     )
 
 
-def _limpar_dataframe(
+def tratar_dataframe(
     df: pd.DataFrame,
     *,
     datas: Iterable[str] = (),
@@ -73,7 +74,7 @@ def _consultar_dataframe(
             cursor.execute(sql, params)
             colunas = [coluna[0] for coluna in cursor.description]
             df = pd.DataFrame.from_records(cursor.fetchall(), columns=colunas)
-        return _limpar_dataframe(
+        return tratar_dataframe(
             df, datas=datas, inteiros=inteiros, numeros=numeros, textos=textos
         )
     finally:
@@ -184,6 +185,65 @@ def produtos_ruptura_ou_estoque_baixo(minimo: int = 10, conexao=None) -> pd.Data
         conexao,
         inteiros=("produto_id", "saldo", "estoque_minimo"),
         textos=("sku", "nome", "situacao"),
+    )
+
+
+def estoque_atual(minimo: int = 10, conexao=None) -> pd.DataFrame:
+    """Retorna todos os produtos com saldo atual, mínimo e situação de estoque."""
+    if not isinstance(minimo, int) or isinstance(minimo, bool) or minimo < 0:
+        raise ValueError("minimo deve ser um inteiro não negativo")
+    sql = """
+        WITH saldos AS (
+            SELECT pr.id AS produto_id,
+                   COALESCE(SUM(CASE WHEN me.tipo = 'entrada' THEN me.quantidade
+                                     WHEN me.tipo = 'saida' THEN -me.quantidade END), 0) AS saldo
+            FROM produtos AS pr
+            LEFT JOIN movimentacoes_estoque AS me ON me.produto_id = pr.id
+            GROUP BY pr.id
+        )
+        SELECT pr.id AS produto_id, pr.sku, pr.nome, s.saldo AS estoque_atual,
+               %(minimo)s::integer AS estoque_minimo,
+               CASE WHEN s.saldo <= 0 THEN 'ruptura'
+                    WHEN s.saldo < %(minimo)s THEN 'estoque baixo'
+                    ELSE 'normal' END AS situacao
+        FROM saldos AS s
+        JOIN produtos AS pr ON pr.id = s.produto_id
+        ORDER BY s.saldo, pr.sku
+    """
+    return _consultar_dataframe(
+        sql,
+        {"minimo": minimo},
+        conexao,
+        inteiros=("produto_id", "estoque_atual", "estoque_minimo"),
+        textos=("sku", "nome", "situacao"),
+    )
+
+
+def vendas_mensais_por_categoria(inicio=None, fim=None, conexao=None) -> pd.DataFrame:
+    """Retorna mês, categoria e faturamento pago para montar séries ou heatmaps."""
+    filtros = ["p.status = 'pago'"]
+    params = {}
+    if inicio is not None:
+        filtros.append("p.criado_em >= %(inicio)s")
+        params["inicio"] = inicio
+    if fim is not None:
+        filtros.append("p.criado_em < %(fim)s")
+        params["fim"] = fim
+    sql = f"""
+        SELECT date_trunc('month', p.criado_em AT TIME ZONE 'UTC')::date AS mes,
+               c.nome AS categoria,
+               SUM(ip.quantidade * ip.preco_unitario) AS faturamento
+        FROM pedidos AS p
+        JOIN itens_pedido AS ip ON ip.pedido_id = p.id
+        JOIN produtos AS pr ON pr.id = ip.produto_id
+        JOIN categorias AS c ON c.id = pr.categoria_id
+        WHERE {' AND '.join(filtros)}
+        GROUP BY date_trunc('month', p.criado_em AT TIME ZONE 'UTC')::date, c.id, c.nome
+        ORDER BY mes, categoria
+    """
+    return _consultar_dataframe(
+        sql, params or None, conexao,
+        datas=("mes",), numeros=("faturamento",), textos=("categoria",),
     )
 
 

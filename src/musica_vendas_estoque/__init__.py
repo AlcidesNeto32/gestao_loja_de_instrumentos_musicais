@@ -1,6 +1,6 @@
 """Ferramentas de análise da loja de instrumentos musicais."""
 
-from analytics import (
+from .analytics import (
     clientes_recorrentes,
     estoque_atual,
     faturamento_mensal,
@@ -10,7 +10,7 @@ from analytics import (
     tratar_dataframe,
     vendas_mensais_por_categoria,
 )
-from metrics import calcular_giro, calcular_margem, calcular_ticket_medio, validar_itens_venda
+from .metrics import calcular_giro, calcular_margem, calcular_ticket_medio, validar_itens_venda
 
 
 __all__ = [

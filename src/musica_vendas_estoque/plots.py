@@ -14,7 +14,7 @@ import pandas as pd
 import seaborn as sns
 from matplotlib.ticker import FuncFormatter
 
-from analytics import (
+from .analytics import (
     conectar,
     estoque_atual,
     faturamento_mensal,
@@ -128,9 +128,13 @@ def _grafico_calor(df: pd.DataFrame, caminho: Path) -> str:
     matriz = matriz.reindex(columns=grade, fill_value=0)
     rotulos = [f"{MESES[data.month - 1]}/{data.year % 100:02d}" for data in grade]
     matriz.columns = rotulos
-    fig, ax = plt.subplots(figsize=(16, max(5, 1.1 * len(matriz))))
+    anotacoes = matriz.apply(
+        lambda coluna: coluna.map(lambda valor: f"{valor:,.0f}".replace(",", "."))
+    )
+    fig, ax = plt.subplots(figsize=(22, max(6, 1.2 * len(matriz))))
     mapa = sns.light_palette(PALETA["principal"], as_cmap=True)
-    sns.heatmap(matriz, cmap=mapa, linewidths=0.35,
+    sns.heatmap(matriz, annot=anotacoes, fmt="", annot_kws={"fontsize": 7},
+                cmap=mapa, linewidths=0.35,
                 linecolor="white", cbar_kws={"label": "Faturamento (R$)", "format": FuncFormatter(_formatador_reais)},
                 ax=ax)
     ax.set(title="Faturamento por mês e categoria", xlabel="Mês", ylabel="Categoria")

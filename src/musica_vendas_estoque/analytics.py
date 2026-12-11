@@ -43,7 +43,9 @@ def tratar_dataframe(
     resultado.replace(r"^\s*$", pd.NA, regex=True, inplace=True)
     for coluna in datas:
         if coluna in resultado:
-            resultado[coluna] = pd.to_datetime(resultado[coluna], errors="coerce")
+            resultado[coluna] = pd.to_datetime(
+                resultado[coluna], errors="coerce"
+            ).astype("datetime64[ns]")
     for coluna in inteiros:
         if coluna in resultado:
             resultado[coluna] = pd.to_numeric(resultado[coluna], errors="coerce").astype("Int64")

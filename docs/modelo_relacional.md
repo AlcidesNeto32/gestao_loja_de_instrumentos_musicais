@@ -1,5 +1,3 @@
-# Etapa 1 — Modelo relacional
-
 ## Diagrama ER
 
 ```mermaid

@@ -34,7 +34,8 @@ erDiagram
     PEDIDOS ||--|{ ITENS_PEDIDO : contem
     PRODUTOS ||--o{ ITENS_PEDIDO : aparece_em
     PRODUTOS ||--o{ MOVIMENTACOES_ESTOQUE : movimenta
-    ITENS_PEDIDO o|--o{ MOVIMENTACOES_ESTOQUE : gera_saida
+    ITENS_PEDIDO |o--o{ MOVIMENTACOES_ESTOQUE : gera_saida
+
 ```
 
 O esquema detalhado e as decisões sobre saldo calculado pelo histórico de movimentações estão em [`docs/modelo_relacional.md`](docs/modelo_relacional.md). A saída de estoque é vinculada ao item do pedido que a originou.
@@ -162,12 +163,6 @@ Encordoamento Azul céu profundo 07 lidera com 119 unidades vendidas.
 ![Margem percentual por categoria](outputs/margem_por_categoria.png)
 
 Sopro tem a maior margem (38,9%), enquanto Violões e cordas tem a menor (30,4%).
-
-### Vendas mensais por categoria
-
-![Mapa de calor do faturamento mensal por categoria](outputs/vendas_mes_categoria.png)
-
-Áudio e amplificação tem a maior combinação mensal, com R$ 646.213 em dezembro de 2024.
 
 ### Estoque atual versus mínimo
 

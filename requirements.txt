@@ -4,3 +4,4 @@ python-dotenv==1.1.1
 pandas>=2.2,<4
 matplotlib>=3.8,<4
 seaborn>=0.13,<1
+pytest>=8,<10

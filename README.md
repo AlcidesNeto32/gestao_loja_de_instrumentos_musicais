@@ -63,6 +63,7 @@ O esquema detalhado e as decisões sobre saldo calculado pelo histórico de movi
 ├── tests/                           # testes pytest com dados pequenos
 ├── .env.example
 ├── requirements.txt
+
 ```
 
 ## Como executar
@@ -77,7 +78,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements-dev.txt` instala as dependências do projeto e acrescenta pytest.
+`requirements.txt` instala as dependências do projeto.
 
 ### 2. Configurar o banco e o `.env`
 

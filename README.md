@@ -62,7 +62,6 @@ O esquema detalhado e as decisões sobre saldo calculado pelo histórico de movi
 ├── tests/                           # testes pytest com dados pequenos
 ├── .env.example
 ├── requirements.txt
-└── requirements-dev.txt
 ```
 
 ## Como executar
@@ -74,7 +73,7 @@ Os comandos a seguir consideram PostgreSQL local acessível em `localhost:5432` 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt
 ```
 
 `requirements-dev.txt` instala as dependências do projeto e acrescenta pytest.
@@ -176,13 +175,3 @@ Sopro tem a maior margem (38,9%), enquanto Violões e cordas tem a menor (30,4%)
 
 35 dos 60 produtos estão abaixo do mínimo de 10 unidades, incluindo 2 em ruptura.
 
-As conclusões também estão registradas em [`outputs/conclusoes_graficos.md`](outputs/conclusoes_graficos.md).
-
-## Lições aprendidas
-
-- Registrar o preço praticado no item do pedido preserva o histórico de vendas; para calcular margem histórica com precisão, também é necessário persistir o custo vigente no momento da venda.
-- Calcular o saldo por entradas e saídas deixa o histórico auditável e exige ordenar movimentações no tempo para validar que o estoque não fique negativo.
-- Uma seed fixa facilita reproduzir a carga, comparar consultas e depurar resultados; a sazonalidade precisa ser codificada explicitamente nos pesos de geração.
-- Agregar antes de calcular ticket médio evita que pedidos com mais itens contem como vários pedidos.
-- Separar SQL, cálculos puros, tratamento dos DataFrames e visualização facilita reutilizar e testar cada parte.
-- Métricas como giro dependem da definição usada: aqui o estoque médio é aproximado pela média dos saldos inicial e final do período.

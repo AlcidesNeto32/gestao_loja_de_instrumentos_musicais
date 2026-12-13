@@ -72,13 +72,15 @@ Os comandos a seguir consideram PostgreSQL local acessível em `localhost:5432` 
 
 ### 1. Criar ambiente e instalar dependências
 
+Execute os comandos a partir da raiz do projeto:
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` instala as dependências do projeto.
+`requirements.txt` instala as dependências do projeto, incluindo o pytest.
 
 ### 2. Configurar o banco e o `.env`
 
@@ -137,11 +139,13 @@ PYTHONPATH=src python -m musica_vendas_estoque.plots
 
 ### 5. Executar os testes
 
+Na raiz do projeto, com o ambiente virtual ativado:
+
 ```bash
-pytest
+python -m pytest
 ```
 
-Os testes usam fixtures pequenas e fixas, não precisam de PostgreSQL e cobrem validação de itens, margem, ticket médio, giro, divisão por zero e tratamento de tipos/datas/nulos. Consulte [`docs/testes.md`](docs/testes.md) para o que cada grupo garante.
+Os testes não precisam de PostgreSQL nem do arquivo `.env`. O `pytest.ini` configura `src` no caminho de importação; por isso, rode `python -m pytest` na raiz do projeto, onde está esse arquivo. Os testes usam fixtures pequenas e fixas e cobrem validação de itens, margem, ticket médio, giro, divisão por zero e tratamento de tipos/datas/nulos. Consulte [`docs/testes.md`](docs/testes.md) para o que cada grupo garante.
 
 ## Gráficos
 
